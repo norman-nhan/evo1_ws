@@ -9,3 +9,5 @@ logs/
 checkpoints/
 Evo1_training_dataset/
 LIBERO/
+model_weights/
+MetaWorld_evaluation/episode_videos/

@@ -22,7 +22,8 @@ IMAGENET_STD = (0.229, 0.224, 0.225)
 def flash_attn_is_available() -> bool:
     try:
         import flash_attn  # noqa: F401
-    except ModuleNotFoundError:
+    except (ImportError, OSError) as exc:
+        logger.warning("flash_attn is unavailable or incompatible: %s", exc)
         return False
     return True
 
@@ -77,7 +78,7 @@ class InternVL3Embedder(nn.Module):
         self.tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True, use_fast=False)
         use_flash_attn = flash_attn_is_available()
         if not use_flash_attn:
-            logger.warning("flash_attn is not installed. Falling back to standard attention.")
+            logger.warning("Falling back to standard attention.")
         self.model = AutoModel.from_pretrained(
             model_name,
             torch_dtype=torch.bfloat16,

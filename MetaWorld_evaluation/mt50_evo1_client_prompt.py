@@ -199,6 +199,8 @@ async def evo1_infer(ws, img_bgr: np.ndarray, state_vec: List[float], prompt: Op
     }
     await ws.send(json.dumps(payload))
     data = json.loads(await ws.recv())
+    if isinstance(data, dict) and "error" in data:
+        raise RuntimeError(f"EVO-1 server inference failed: {data['error']}")
     return np.asarray(data, dtype=np.float32)
 
 

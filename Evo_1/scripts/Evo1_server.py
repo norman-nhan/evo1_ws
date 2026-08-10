@@ -20,6 +20,32 @@ from scripts.Evo1 import EVO1
 from dataset.lerobot_dataset_pretrain_mp import NormalizationType
 
 
+def validate_cuda_runtime():
+    """Fail early when the installed PyTorch wheel cannot run on this GPU."""
+    if not torch.cuda.is_available():
+        raise RuntimeError(
+            "CUDA is not available. EVO-1 inference requires a CUDA-capable GPU."
+        )
+
+    capability = torch.cuda.get_device_capability()
+    required_arch = f"sm_{capability[0]}{capability[1]}"
+    supported_arches = torch.cuda.get_arch_list()
+    if required_arch not in supported_arches:
+        device_name = torch.cuda.get_device_name()
+        raise RuntimeError(
+            f"PyTorch {torch.__version__} (CUDA {torch.version.cuda}) does not support "
+            f"{device_name} ({required_arch}). Supported architectures: "
+            f"{supported_arches or 'none reported'}. For an RTX 50-series GPU, "
+            "install the CUDA 12.8 build: pip install --upgrade "
+            "torch==2.7.1+cu128 torchvision==0.22.1+cu128 "
+            "--extra-index-url https://download.pytorch.org/whl/cu128"
+        )
+
+    # Exercise a real kernel so a broken CUDA installation fails before the
+    # model and checkpoint consume memory.
+    torch.ones(1, device="cuda").add_(1)
+
+
 
 class Normalizer:
     def __init__(self, stats_or_path, normalization_type: NormalizationType = NormalizationType.BOUNDS):
@@ -276,7 +302,12 @@ async def handle_request(websocket, model, normalizer, arm_key, dataset_key):
            
             json_data = json.loads(message)
             print(f"Received JSON observation")
-            actions = infer_from_json_dict(json_data, model, normalizer, arm_key, dataset_key)
+            try:
+                actions = infer_from_json_dict(json_data, model, normalizer, arm_key, dataset_key)
+            except Exception as exc:
+                logging.exception("Inference request failed")
+                await websocket.send(json.dumps({"error": f"{type(exc).__name__}: {exc}"}))
+                continue
             await websocket.send(json.dumps(actions))
             print("Sent action chunk")
 
@@ -287,15 +318,18 @@ async def handle_request(websocket, model, normalizer, arm_key, dataset_key):
 
 
 if __name__ == "__main__":
-    ckpt_dir = "Your/Path/To/Checkpoint"
+    ckpt_dir = "/home/tomtom/4_nhan_ws/Evo-1/model_weights"
     #Example: ckpt_dir = "/home/dell/checkpoints/Evo1/Evo1_MetaWorld/"
 
     port = 9000
     
     # Specialized for different downstream tasks
-    arm_key = "franka_ee_pose_delta" # Keep the same name as in your norm_stats.json, which is usually the same as the arm name in config.yaml
-    dataset_key = "libero_10_no_noops_lerobot"
+    # arm_key = "franka_ee_pose_delta" # Keep the same name as in your norm_stats.json, which is usually the same as the arm name in config.yaml
+    # dataset_key = "libero_10_no_noops_lerobot"
+    arm_key = "metaworld_robot"
+    dataset_key = "metaworld_dataset"
 
+    validate_cuda_runtime()
     print("Loading EVO_1 model...")
     model, normalizer = load_model_and_normalizer(ckpt_dir)
 

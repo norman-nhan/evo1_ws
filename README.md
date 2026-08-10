@@ -55,6 +55,10 @@ cd Evo_1
 
 pip install -r requirements.txt
 
+# RTX 50-series GPUs require the CUDA 12.8 PyTorch wheels pinned above.
+# Verify that the installed build contains the Blackwell kernel target:
+python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.get_arch_list())"
+
 # You may need to reduce MAX_JOBS to suit your computer
 # (!!! This is a critical step — skipping it may cause lower success rate or unstable robot motion !!!)
 MAX_JOBS=64 pip install -v flash-attn --no-build-isolation
