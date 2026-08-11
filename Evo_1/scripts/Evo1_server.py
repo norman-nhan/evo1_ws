@@ -287,15 +287,17 @@ async def handle_request(websocket, model, normalizer, arm_key, dataset_key):
 
 
 if __name__ == "__main__":
-    ckpt_dir = "Your/Path/To/Checkpoint"
+    ckpt_dir = "/home/tomtom/4_nhan_ws/Evo-1/model_weights"
     #Example: ckpt_dir = "/home/dell/checkpoints/Evo1/Evo1_MetaWorld/"
 
     port = 9000
     
     # Specialized for different downstream tasks
-    arm_key = "franka_ee_pose_delta" # Keep the same name as in your norm_stats.json, which is usually the same as the arm name in config.yaml
-    dataset_key = "libero_10_no_noops_lerobot"
-
+    # arm_key = "franka_ee_pose_delta" # Keep the same name as in your norm_stats.json, which is usually the same as the arm name in config.yaml
+    # dataset_key = "libero_10_no_noops_lerobot"
+    arm_key = "metaworld_robot"
+    dataset_key = "metaworld_dataset"
+    
     print("Loading EVO_1 model...")
     model, normalizer = load_model_and_normalizer(ckpt_dir)
 

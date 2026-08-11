@@ -1,7 +1,9 @@
 transformers==4.39.0
 timm
-torch==2.5.1
-torchvision==0.20.1
+# torch==2.5.1
+# torchvision==0.20.1
+# torch==2.7.1 
+# torchvision==0.22.1
 accelerate
 einop
 diffusers

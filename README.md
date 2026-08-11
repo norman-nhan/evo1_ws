@@ -35,29 +35,47 @@
 - ✅ Release results of all 50 RoboTwin tasks
 
 
-## ⚙️ Installation
+## ⚙️ Installation (modified)
+
+> [!NOTE]
+> **Nhan**: I'm using RTX 5080 which is `sm_120` arch and the original repo's torch version and flash-attn version do not support this GPU so I need to compile flash-attn from source and update torch to a newer version.
+> I also use `uv` for creating my virtual environment.
 
 Prepare the environment for Evo-1
 
 ```bash
 # Clone this repo
 git clone https://github.com/MINT-SJTU/Evo-1.git
-
-cd Evo-1/
-
-# Create a Conda environment
-conda create -n Evo1 python=3.10 -y
-
-conda activate Evo1
-
+# Create a uv environment
+uv venv env_evo1_flash
+source env_evo1_flash/bin/activate
 # Install requirements
-cd Evo_1
+cd Evo-1/Evo_1
+uv pip install -r requirements.txt # torch is not specify in requirements.txt
+# Install torch
+uv pip install --index-url https://download.pytorch.org/whl/cu128 \
+  torch==2.7.1 \
+  torchvision==0.22.1
 
-pip install -r requirements.txt
-
+# BUILD flash-attn from source
+# Do this while you are still inside the virtual environment
 # You may need to reduce MAX_JOBS to suit your computer
 # (!!! This is a critical step — skipping it may cause lower success rate or unstable robot motion !!!)
-MAX_JOBS=64 pip install -v flash-attn --no-build-isolation
+# I only have 32GB so I used MAX_JOBS=2
+cd ~
+git clone https://github.com/dao-ailab/flash-attention
+cd flash-attention
+
+CUDA_HOME=/usr/local/cuda-12.8 \ # set this to your cuda version or skip it if you already set it in ~/.bashrc
+FLASH_ATTENTION_FORCE_BUILD=TRUE \
+FLASH_ATTN_CUDA_ARCHS="120" \
+TORCH_CUDA_ARCH_LIST="12.0" \
+MAX_JOBS=2 \
+NVCC_THREADS=2 \
+UV_CACHE_DIR=/tmp/evo1-uv-cache \
+uv pip install \
+  --no-build-isolation \
+  .
 ```
 
 ----
