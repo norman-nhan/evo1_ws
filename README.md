@@ -1,3 +1,5 @@
+# This repo is forked from Evo-1 repo: https://github.com/MINT-SJTU/Evo-1
+
 # Evo-1: Lightweight Vision-Language-Action Model with Preserved Semantic Alignment [CVPR 2026]
 
 [![📄 Paper](https://img.shields.io/badge/arXiv-Paper-red)](https://arxiv.org/abs/2511.04555)  
